@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Zones — Nia Matos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A96E;--dark:#1a1a2e;--mid:#2C3E50;
+  --light:#F8F4EF;--border:#e0d8cf;--card:#fff;
+  --red:rgba(220,53,69,.58);--green:rgba(40,167,69,.22);
+  --txt:#1a1a2e;--txt2:#4a4a6a;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--light);color:var(--txt);line-height:1.5}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1a1a2e,#2C3E50);color:#fff;padding:36px 20px;text-align:center}
+header .sub{color:var(--gold);font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+header h1{font-size:2rem;font-weight:800;margin-bottom:6px}
+header p{opacity:.75;font-size:.95rem}
+.badge{display:inline-block;background:var(--gold);color:#1a1a2e;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-top:10px}
+
+/* NAV */
+nav{background:#fff;border-bottom:2px solid var(--gold);padding:12px 16px;position:sticky;top:0;z-index:100;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+nav a{text-decoration:none;color:var(--txt2);padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);transition:.2s}
+nav a:hover{background:var(--gold);color:#1a1a2e;border-color:var(--gold)}
+
+/* LAYOUT */
+main{max-width:1400px;margin:0 auto;padding:28px 18px}
+
+/* LEGEND */
+.legend{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 22px;margin-bottom:26px;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.leg-title{font-weight:700;font-size:12px;color:var(--txt2);text-transform:uppercase;letter-spacing:1px;width:100%}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:13px}
+.leg-box{width:22px;height:14px;border-radius:3px}
+.lb-r{background:rgba(220,53,69,.55);border:1px solid rgba(220,53,69,.8)}
+.lb-g{background:rgba(40,167,69,.25);border:2px dashed rgba(40,167,69,.7)}
+
+/* ALERT BOXES */
+.alert{border-radius:10px;padding:13px 17px;margin-bottom:18px;font-size:13px}
+.alert-yellow{background:#fff8e1;border:1px solid #ffc107}
+.alert-green{background:#e8f5e9;border:1px solid #a5d6a7}
+.alert-blue{background:#e3f2fd;border:1px solid #90caf9}
+
+/* SECTION */
+.section{margin-bottom:48px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:11px;border-bottom:2px solid var(--gold)}
+.sec-icon{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sec-head h2{font-size:1.7rem;font-weight:800}
+.sec-note{font-size:12px;color:var(--txt2);margin-top:2px}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+.grid-wide{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:22px}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card-head{background:var(--mid);color:#fff;padding:12px 18px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.card-head .dims{font-size:11px;opacity:.65;font-weight:400}
+.card-body{padding:18px;display:flex;gap:18px;align-items:flex-start}
+.card-body.col{flex-direction:column;align-items:center}
+
+/* DIAGRAM */
+.diagram{position:relative;background:#141428;border-radius:7px;overflow:hidden;border:2px solid #333;flex-shrink:0}
+/* overlays */
+.dz{position:absolute;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700;z-index:5;line-height:1.2;text-align:center}
+.dz.top{top:0;left:0;right:0}
+.dz.bot{bottom:0;left:0;right:0}
+.dz.right{right:0;top:0;bottom:0;writing-mode:vertical-lr}
+.dz.left{left:0;top:0;bottom:0;writing-mode:vertical-rl}
+.sz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(40,167,69,.18);border:1.5px dashed rgba(40,167,69,.9);border-radius:4px;padding:3px 7px;font-size:8px;color:rgba(40,167,69,1);font-weight:700;text-align:center;z-index:4;white-space:nowrap;line-height:1.4}
+
+/* TABLE */
+.specs{flex:1}
+.specs table{width:100%;border-collapse:collapse;font-size:12.5px}
+.specs th{background:var(--light);padding:7px 10px;text-align:left;font-weight:700;color:var(--txt2);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.specs td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.specs tr:last-child td{border-bottom:none}
+.specs tr.sub td{background:#fff0f0;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#c0392b}
+.specs tr.subg td{background:#f0fff4;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#27ae60}
+.tag-r{display:inline-block;background:rgba(220,53,69,.1);color:#c0392b;border:1px solid rgba(220,53,69,.3);padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700}
+.tag-g{display:inline-block;background:rgba(40,167,69,.1);color:#27ae60;border:1px solid rgba(40,167,69,.3);padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700}
+.tip{background:#fff8e7;border-left:3px solid var(--gold);padding:7px 11px;margin-top:10px;font-size:11.5px;color:#5a3d00;border-radius:0 5px 5px 0}
+
+/* REF TABLE */
+.reftable{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:40px}
+.reftable-head{background:var(--dark);color:#fff;padding:18px 22px}
+.reftable-head h2{font-size:1.2rem;font-weight:700}
+.reftable-head p{opacity:.6;font-size:12px;margin-top:3px}
+.reftable table{width:100%;border-collapse:collapse;font-size:12.5px}
+.reftable thead th{padding:11px 15px;background:#f8f4ef;font-weight:700;color:var(--txt2);font-size:11px;text-transform:uppercase;border-bottom:2px solid var(--border)}
+.reftable thead th.danger{background:#fff0f0;border-bottom-color:#ffcccc}
+.reftable thead th.safe{background:#f0fff4;border-bottom-color:#c3e6cb}
+.reftable tbody td{padding:9px 15px;border-bottom:1px solid var(--border);text-align:center}
+.reftable tbody td.label{text-align:left;padding-left:30px}
+.reftable tbody td.plat{font-weight:700;text-align:left;background:var(--light);padding-left:15px}
+.reftable tbody td.safe-cell{background:#f0fff4;color:#27ae60;font-weight:700}
+.reftable tbody td.hot{background:#ffe8e8;font-weight:700;color:#c0392b}
+.reftable tbody td.d{background:#fff8f8}
+
+/* FOOTER */
+footer{text-align:center;padding:28px 20px;background:var(--dark);color:rgba(255,255,255,.65);font-size:13px}
+footer strong{color:var(--gold)}
+
+@media(max-width:640px){.card-body{flex-direction:column}.grid,.grid-wide{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sub">Nia Matos — Herramienta de Diseño</div>
+  <h1>Guía de Safe Zones</h1>
+  <p>Márgenes y zonas seguras para cada red social y formato</p>
+  <div class="badge">Verificado: 16 de Abril, 2026</div>
+</header>
+
+<nav>
+  <a href="#instagram">📸 Instagram</a>
+  <a href="#facebook">📘 Facebook</a>
+  <a href="#meta-ads">🎯 Meta Ads</a>
+  <a href="#tiktok">🎵 TikTok</a>
+  <a href="#youtube">▶ YouTube</a>
+  <a href="#whatsapp">💬 WhatsApp</a>
+  <a href="#gbp">🔍 Google Business</a>
+  <a href="#nextdoor">🏘 Nextdoor</a>
+  <a href="#tabla">📊 Tabla Rápida</a>
+</nav>
+
+<main>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg-title">Leyenda de diagramas</div>
+  <div class="leg-item"><div class="leg-box lb-r"></div> Zona de PELIGRO — NO coloques texto, logos ni elementos importantes aquí</div>
+  <div class="leg-item"><div class="leg-box lb-g"></div> Zona SEGURA — Todo el contenido importante debe ir dentro de este área</div>
+</div>
+
+<div class="alert alert-blue">
+  <strong>📅 Actualización semanal:</strong> Esta guía se verifica cada semana contra las especificaciones oficiales de Meta, TikTok, Google y Nextdoor. Última verificación: <strong>16 de abril, 2026</strong>. Próxima: <strong>23 de abril, 2026</strong>.
+</div>
+
+<!-- ══════════════════════════ INSTAGRAM ══════════════════════════ -->
+<section class="section" id="instagram">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">📸</div>
+    <div><h2>Instagram</h2><div class="sec-note">Meta Platform · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Stories -->
+    <div class="card">
+      <div class="card-head">Stories <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:24px">▲ 155 px<br>Perfil / hora</div>
+            <div class="dz bot" style="height:24px">▼ 155 px<br>Responder</div>
+            <div class="sz">✓ ZONA SEGURA<br>1080 × 1610 px</div>
+          </div>
+          <div style="font-size:10px;color:#999;text-align:center;margin-top:5px">Escala aprox.</div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Canvas completo</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr><td>Ratio</td><td>9:16</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">155 px</span> nombre + timestamp</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">155 px</span> barra de respuesta</td></tr>
+            <tr><td>Lados</td><td><span class="tag-g">Seguros</span></td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">1080 × 1610 px</span></td></tr>
+          </table>
+          <div class="tip"><strong>Recomendación:</strong> Usa 250 px de buffer en arriba y abajo para los elementos más críticos (logo, CTA).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reels -->
+    <div class="card">
+      <div class="card-head">Reels <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:26px">▲ 210 px<br>Usuario/audio</div>
+            <div class="dz bot" style="height:39px">▼ 310 px<br>Caption/botones</div>
+            <div class="dz right" style="width:11px">84</div>
+            <div class="sz" style="right:13px">✓ ZONA<br>SEGURA<br>910×1386</div>
+          </div>
+          <div style="font-size:10px;color:#999;text-align:center;margin-top:5px">Escala aprox.</div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Canvas completo</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr><td>Ratio</td><td>9:16</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">210 px</span> usuario, follow, audio</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">310 px</span> caption + botones</td></tr>
+            <tr><td>Derecha</td><td><span class="tag-r">84 px</span> ❤ 💬 ➤ 🔖</td></tr>
+            <tr><td>Izquierda</td><td><span class="tag-g">Segura</span></td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">910 × 1386 px</span></td></tr>
+          </table>
+          <div class="tip"><strong>¡Crítico!</strong> El 20–25% inferior es zona de alto riesgo. Nunca pongas texto clave ahí.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feed Post -->
+    <div class="card">
+      <div class="card-head">Feed Post <span class="dims">3 ratios disponibles</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:169px">
+            <div class="dz top" style="height:13px">▲ 100 px</div>
+            <div class="dz bot" style="height:13px">▼ 100 px</div>
+            <div class="dz right" style="width:13px">100</div>
+            <div class="dz left" style="width:13px">100</div>
+            <div class="sz">✓ SEGURO<br>880 × 930 px</div>
+          </div>
+          <div style="font-size:9px;color:#999;text-align:center;margin-top:4px">Ejemplo 4:5</div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Formatos de feed</th></tr>
+            <tr><td>Cuadrado 1:1</td><td>1080 × 1080 px</td></tr>
+            <tr><td><strong>Portrait 4:5 ★</strong></td><td><strong>1080 × 1350 px</strong></td></tr>
+            <tr><td>Landscape 1.91:1</td><td>1080 × 566 px</td></tr>
+            <tr class="sub"><td colspan="2">Márgenes seguros</td></tr>
+            <tr><td>Todos los lados</td><td><span class="tag-r">~100 px</span> buffer mínimo</td></tr>
+            <tr class="subg"><td colspan="2">Recomendación</td></tr>
+            <tr><td>Mejor opción</td><td>1080 × 1350 px — ocupa más feed</td></tr>
+          </table>
+          <div class="tip"><strong>★ 4:5 (portrait)</strong> es el formato que más espacio ocupa en el feed → más impacto visual.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Carrusel -->
+    <div class="card">
+      <div class="card-head">Carrusel <span class="dims">1080 × 1080 px por card</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:135px">
+            <div class="dz top" style="height:13px">▲ 100 px</div>
+            <div class="dz bot" style="height:13px">▼ 100 px</div>
+            <div class="dz right" style="width:13px;background:rgba(255,140,0,.5)">edge</div>
+            <div class="dz left" style="width:13px;background:rgba(255,140,0,.5)">edge</div>
+            <div class="sz">✓ SEGURO</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Carrusel specs</th></tr>
+            <tr><td>Tamaño/card</td><td><strong>1080 × 1080 px</strong></td></tr>
+            <tr><td>Ratio</td><td>1:1 (cuadrado)</td></tr>
+            <tr><td>Máx. cards</td><td>10 imágenes o videos</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de corte</td></tr>
+            <tr><td>Lados</td><td><span class="tag-r">~80 px</span> se ven al deslizar</td></tr>
+            <tr><td>Arriba/Abajo</td><td><span class="tag-r">~100 px</span> buffer seguro</td></tr>
+          </table>
+          <div class="tip">Mantén elementos clave al centro de cada card. Los bordes se recortan en la vista previa del feed.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</section>
+
+<!-- ══════════════════════════ FACEBOOK ══════════════════════════ -->
+<section class="section" id="facebook">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:#1877f2">📘</div>
+    <div><h2>Facebook</h2><div class="sec-note">Meta Platform · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- FB Stories -->
+    <div class="card">
+      <div class="card-head">Stories <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:19px">▲ 150 px · perfil</div>
+            <div class="dz bot" style="height:11px">▼ 90 px</div>
+            <div class="sz">✓ ZONA SEGURA<br>1080 × 1680 px</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Facebook Stories</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">150 px</span> foto perfil + nombre</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">90 px</span> botón responder</td></tr>
+            <tr><td>Lados</td><td><span class="tag-g">Seguros</span></td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">1080 × 1680 px</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FB Reels -->
+    <div class="card">
+      <div class="card-head">Reels <span class="dims">1080 × 1920 px · 9:16 · máx. 90 seg</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:31px">▲ ~250 px<br>barra usuario</div>
+            <div class="dz bot" style="height:31px">▼ ~250 px<br>caption/botones</div>
+            <div class="sz">✓ ZONA SEGURA<br>1080 × 1420 px</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Facebook Reels</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr><td>Duración</td><td>hasta 90 segundos</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">~250 px</span> barra de usuario</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">~250 px</span> caption + botones</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">1080 × 1420 px</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FB Feed -->
+    <div class="card">
+      <div class="card-head">Feed Post <span class="dims">1080 × 1080 / 1080 × 1350</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:135px">
+            <div class="dz top" style="height:10px">▲ 80 px</div>
+            <div class="dz bot" style="height:10px">▼ 80 px</div>
+            <div class="dz right" style="width:10px"></div>
+            <div class="dz left" style="width:10px"></div>
+            <div class="sz">✓ SEGURO</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Formatos</th></tr>
+            <tr><td>Cuadrado</td><td>1080 × 1080 px (1:1)</td></tr>
+            <tr><td>Portrait</td><td>1080 × 1350 px (4:5)</td></tr>
+            <tr><td>Links</td><td>1200 × 630 px (1.91:1)</td></tr>
+            <tr class="sub"><td colspan="2">Márgenes</td></tr>
+            <tr><td>Todos lados</td><td><span class="tag-r">~80–100 px</span> buffer</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FB Carrusel -->
+    <div class="card">
+      <div class="card-head">Carrusel <span class="dims">1080 × 1080 px por card</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:135px">
+            <div class="dz top" style="height:10px">▲ 80 px</div>
+            <div class="dz bot" style="height:10px">▼ 80 px</div>
+            <div class="dz right" style="width:10px"></div>
+            <div class="dz left" style="width:10px"></div>
+            <div class="sz">✓ SEGURO</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Carrusel</th></tr>
+            <tr><td>Tamaño/card</td><td><strong>1080 × 1080 px</strong></td></tr>
+            <tr><td>Ratio</td><td>1:1</td></tr>
+            <tr><td>Máx. cards</td><td>10 tarjetas</td></tr>
+            <tr><td>Alt. horizontal</td><td>1.91:1</td></tr>
+            <tr class="sub"><td colspan="2">Márgenes</td></tr>
+            <tr><td>Todos lados</td><td><span class="tag-r">~80 px</span> buffer</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FB Cover -->
+    <div class="card" style="grid-column:span 2">
+      <div class="card-head">Foto de Portada <span class="dims">1640 × 624 px recomendado</span></div>
+      <div class="card-body col" style="padding:18px">
+        <div>
+          <div class="diagram" style="width:320px;height:122px">
+            <div class="dz left" style="width:35px;writing-mode:horizontal-tb;font-size:8px;padding:3px">◀ 105 px</div>
+            <div class="dz right" style="width:35px;writing-mode:horizontal-tb;font-size:8px;padding:3px">105 px ▶</div>
+            <div class="dz top" style="height:5px"></div>
+            <div class="dz bot" style="height:5px"></div>
+            <div class="sz" style="width:120px">✓ ZONA SEGURA<br>640 × 312 px<br>centrada</div>
+          </div>
+          <div style="font-size:9px;color:#999;text-align:center;margin-top:4px">Escala aprox. · Seguro en escritorio y móvil</div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th>Resolución</th><th>Tamaño</th><th>Notas</th></tr>
+            <tr><td>Recomendado (Retina)</td><td><strong>1640 × 624 px</strong></td><td>Se ve nítido en pantallas HiDPI</td></tr>
+            <tr><td>Mínimo</td><td>851 × 315 px</td><td>Funcional pero puede verse pixelado</td></tr>
+            <tr><td><span class="tag-g">Zona segura</span></td><td><strong>640 × 312 px</strong> centro</td><td>Visible en escritorio Y móvil</td></tr>
+            <tr><td><span class="tag-r">Margen izq/der</span></td><td>~105 px cada lado</td><td>Se recortan en móvil</td></tr>
+          </table>
+          <div class="tip"><strong>Importante:</strong> La portada se ve diferente en móvil (recorta lados) vs escritorio (muestra todo). Pon el contenido clave en el centro absoluto.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ META ADS ══════════════════════════ -->
+<section class="section" id="meta-ads">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:linear-gradient(135deg,#0668e1,#1877f2)">🎯</div>
+    <div><h2>Meta Ads (Publicidad Pagada)</h2><div class="sec-note">Instagram + Facebook · Estándar unificado Marzo 2026</div></div>
+  </div>
+
+  <div class="alert alert-yellow">
+    <strong>⚠️ Actualización Marzo 2026:</strong> Meta unificó las safe zones de Stories y Reels en un solo canvas estándar 1080×1920. Sin embargo, las zonas de peligro son <strong>diferentes</strong> para Stories vs Reels. Los Reels tienen un área inferior bloqueada mucho mayor (35%) por los botones de interacción.
+  </div>
+
+  <div class="grid">
+
+    <!-- Meta Stories Ad -->
+    <div class="card">
+      <div class="card-head">Ads en Stories <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:34px">▲ 14% = 270 px<br>perfil + tiempo</div>
+            <div class="dz bot" style="height:48px">▼ 20% = 380 px<br>CTA button</div>
+            <div class="dz right" style="width:11px">6%</div>
+            <div class="dz left" style="width:11px">6%</div>
+            <div class="sz" style="right:14px">✓ ZONA<br>SEGURA<br>906×1270</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Meta Stories Ads</th></tr>
+            <tr><td>Tamaño estándar</td><td>1080 × 1920 px</td></tr>
+            <tr><td>Alta resolución</td><td>1440 × 2560 px</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">14% = 270 px</span> perfil + hora</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">20% = 380 px</span> botón CTA</td></tr>
+            <tr><td>Lados</td><td><span class="tag-r">6% = ~87 px</span> cada lado</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">906 × 1270 px</span></td></tr>
+          </table>
+          <div class="tip">El botón CTA siempre aparece en el tercio inferior. Nunca pongas texto ni tu logo cerca del borde inferior.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta Reels Ad -->
+    <div class="card">
+      <div class="card-head">Ads en Reels <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:34px">▲ 14% = 270 px</div>
+            <div class="dz bot" style="height:84px">▼ 35% = 670 px<br>❤ 💬 ➤ CTA</div>
+            <div class="dz right" style="width:11px">6%</div>
+            <div class="dz left" style="width:11px">6%</div>
+            <div class="sz" style="right:14px;top:38%">✓ ZONA<br>SEGURA<br>906×980</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Meta Reels Ads</th></tr>
+            <tr><td>Tamaño</td><td>1080 × 1920 px</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">14% = 270 px</span></td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r" style="background:rgba(200,0,0,.15)">35% = 670 px</span> ← muy restrictivo</td></tr>
+            <tr><td>Lados</td><td><span class="tag-r">6% = ~87 px</span> cada lado</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área activa</td><td><span class="tag-g">906 × 980 px</span></td></tr>
+          </table>
+          <div class="tip"><strong>¡Atención!</strong> En Reels el 35% inferior está bloqueado por likes, comentarios, share y CTA. Es mucho más restrictivo que Stories. Diseña el mensaje en el tercio superior-central.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta Feed Ad -->
+    <div class="card">
+      <div class="card-head">Ads en Feed <span class="dims">1080 × 1080 / 1080 × 1350</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:169px">
+            <div class="dz top" style="height:20px">▲ 14% ≈ 189 px</div>
+            <div class="dz bot" style="height:27px">▼ 20% ≈ 270 px</div>
+            <div class="dz right" style="width:10px"></div>
+            <div class="dz left" style="width:10px"></div>
+            <div class="sz">✓ ZONA<br>SEGURA</div>
+          </div>
+          <div style="font-size:9px;color:#999;text-align:center;margin-top:4px">Ejemplo 4:5</div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Dimensiones recomendadas</th></tr>
+            <tr><td>Cuadrado</td><td>1080 × 1080 px / 1440 × 1440 px</td></tr>
+            <tr><td>Portrait ★</td><td>1080 × 1350 px / 1440 × 1800 px</td></tr>
+            <tr class="sub"><td colspan="2">Márgenes de seguridad</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">14% ≈ 151 px</span></td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">20% ≈ 216 px</span></td></tr>
+            <tr><td>Texto en imagen</td><td>Máx. <strong>20%</strong> del área total</td></tr>
+          </table>
+          <div class="tip">Menos texto en la imagen = mayor entrega y menor CPC. Meta penaliza imágenes con más de 20% de texto.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta Carousel Ad -->
+    <div class="card">
+      <div class="card-head">Ads Carrusel <span class="dims">1080 × 1080 px por card</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:135px">
+            <div class="dz top" style="height:13px">▲ ~100 px</div>
+            <div class="dz bot" style="height:13px">▼ ~100 px</div>
+            <div class="dz right" style="width:13px"></div>
+            <div class="dz left" style="width:13px"></div>
+            <div class="sz">✓ SEGURO</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Carrusel de Ads</th></tr>
+            <tr><td>Tamaño/card</td><td><strong>1080 × 1080 px</strong></td></tr>
+            <tr><td>Ratio</td><td>1:1</td></tr>
+            <tr><td>Máx. cards</td><td>10 tarjetas</td></tr>
+            <tr class="sub"><td colspan="2">Márgenes</td></tr>
+            <tr><td>Todos lados</td><td><span class="tag-r">~100 px</span> buffer</td></tr>
+            <tr><td>Texto</td><td>Máx. 20% del área</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ TIKTOK ══════════════════════════ -->
+<section class="section" id="tiktok">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:#010101;border:1px solid #333">🎵</div>
+    <div><h2>TikTok</h2><div class="sec-note">ByteDance · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- TikTok Videos -->
+    <div class="card">
+      <div class="card-head">Videos (Orgánico) <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:18px">▲ 140 px · perfil</div>
+            <div class="dz bot" style="height:41px">▼ 324 px<br>caption+audio+botones</div>
+            <div class="dz right" style="width:21px">◀ 164 px ❤💬➤🔖</div>
+            <div class="sz" style="right:23px">✓ ZONA<br>SEGURA<br>960×1386</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">TikTok Orgánico</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr><td>Ratio</td><td>9:16</td></tr>
+            <tr><td>Duración</td><td>3 seg – 10 min (óptimo: 15–60 seg)</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">140 px</span> logo TikTok + perfil</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">324 px</span> caption + audio + botones</td></tr>
+            <tr><td>Derecha</td><td><span class="tag-r">164 px</span> todos los botones</td></tr>
+            <tr><td>Izquierda</td><td><span class="tag-g">Segura</span></td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">960 × 1386 px</span></td></tr>
+          </table>
+          <div class="tip"><strong>TikTok:</strong> La columna derecha tiene TODOS los botones de interacción. Es la zona más crítica de respetar.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TikTok Ads -->
+    <div class="card">
+      <div class="card-head">TikTok Ads <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:21px">▲ 170 px · header ad</div>
+            <div class="dz bot" style="height:50px">▼ 400 px<br>CTA+caption+audio</div>
+            <div class="dz right" style="width:21px">164 px</div>
+            <div class="sz" style="right:23px;top:35%">✓ ZONA<br>SEGURA<br>Ads</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">TikTok Ads</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr class="sub"><td colspan="2">Safe Zone para Ads</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">~170 px</span> header del anuncio</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">~400 px</span> CTA + caption + audio</td></tr>
+            <tr><td>Derecha</td><td><span class="tag-r">164 px</span> botones interacción</td></tr>
+            <tr class="subg"><td colspan="2">Zona segura</td></tr>
+            <tr><td>Mensaje clave</td><td><span class="tag-g">Mitad superior central</span></td></tr>
+            <tr><td>Texto</td><td>Máx. 2 líneas en zona inferior</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ YOUTUBE ══════════════════════════ -->
+<section class="section" id="youtube">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:#ff0000;color:#fff;font-size:20px">▶</div>
+    <div><h2>YouTube</h2><div class="sec-note">Google · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Shorts -->
+    <div class="card">
+      <div class="card-head">Shorts <span class="dims">1080 × 1920 px · 9:16 · máx. 60 seg</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:15px">▲ 120 px · notch</div>
+            <div class="dz bot" style="height:38px">▼ 300 px<br>canal+suscribir+audio</div>
+            <div class="dz right" style="width:12px">96</div>
+            <div class="sz" style="right:14px">✓ ZONA<br>SEGURA<br>888×1500</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">YouTube Shorts</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr><td>Duración</td><td>hasta 60 segundos</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">120 px</span> notch / Dynamic Island</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">300 px</span> canal, suscribir, audio</td></tr>
+            <tr><td>Derecha</td><td><span class="tag-r">96 px</span> ❤ 👎 💬 ➤</td></tr>
+            <tr><td>Izquierda</td><td><span class="tag-g">Segura</span></td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">888 × 1500 px</span></td></tr>
+          </table>
+          <div class="tip"><strong>2026:</strong> El botón de Suscribir en Shorts es más grande (~180×80 px) y está en la esquina inferior derecha.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thumbnail -->
+    <div class="card">
+      <div class="card-head">Miniatura (Thumbnail) <span class="dims">1280 × 720 px · 16:9</span></div>
+      <div class="card-body col">
+        <div>
+          <div class="diagram" style="width:280px;height:158px">
+            <div class="dz top" style="height:14px">▲ ~90 px margen</div>
+            <div class="dz bot" style="height:28px">▼ título del video superpuesto</div>
+            <div class="dz right" style="width:14px"></div>
+            <div class="dz left" style="width:14px"></div>
+            <div class="sz" style="width:130px">✓ ZONA SEGURA<br>~1100 × 530 px</div>
+          </div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th colspan="2">Thumbnails</th></tr>
+            <tr><td>Tamaño</td><td><strong>1280 × 720 px</strong></td></tr>
+            <tr><td>Formato</td><td>JPG, GIF, PNG · máx. 2 MB</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de cuidado</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">~130 px</span> el título se superpone aquí</td></tr>
+            <tr><td>Todos lados</td><td><span class="tag-r">~90 px</span> buffer mínimo</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">~1100 × 530 px</span> centrada</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Channel Art -->
+    <div class="card" style="grid-column:span 2">
+      <div class="card-head">Arte de Canal (Banner) <span class="dims">2560 × 1440 px</span></div>
+      <div class="card-body col">
+        <div>
+          <div class="diagram" style="width:340px;height:192px;position:relative">
+            <!-- TV zone = full width -->
+            <div style="position:absolute;inset:0;border:2px dashed rgba(100,200,255,.4);border-radius:5px;z-index:1"></div>
+            <!-- Desktop zone -->
+            <div style="position:absolute;top:0;bottom:0;left:25px;right:25px;border:1.5px dashed rgba(255,200,100,.4);z-index:2"></div>
+            <!-- Safe (mobile) zone centered -->
+            <div style="position:absolute;top:43px;bottom:43px;left:57px;right:57px;background:rgba(40,167,69,.15);border:2px dashed rgba(40,167,69,.9);border-radius:4px;display:flex;align-items:center;justify-content:center;z-index:3">
+              <div style="text-align:center;font-size:9px;color:rgba(40,167,69,1);font-weight:700">✓ SEGURO EN TODOS<br>LOS DISPOSITIVOS<br>1546 × 423 px</div>
+            </div>
+            <!-- Labels -->
+            <div style="position:absolute;bottom:3px;right:3px;font-size:8px;color:rgba(100,200,255,.7)">📺 TV: 2560×1440</div>
+            <div style="position:absolute;top:3px;left:3px;font-size:8px;color:rgba(255,200,100,.8)">🖥 Escritorio: ~1855×423</div>
+          </div>
+          <div style="font-size:9px;color:#999;text-align:center;margin-top:5px">Azul = TV · Amarillo = Escritorio · Verde = Móvil (todos los dispositivos)</div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th>Dispositivo</th><th>Área visible</th><th>Notas</th></tr>
+            <tr><td>📺 TV</td><td>2560 × 1440 px (todo)</td><td>Máxima visibilidad</td></tr>
+            <tr><td>🖥 Escritorio</td><td>~1855 × 423 px</td><td>Lo más común</td></tr>
+            <tr><td>📱 Móvil</td><td>~1546 × 423 px</td><td>Mínima visibilidad</td></tr>
+            <tr><td><span class="tag-g">✓ Safe zone</span></td><td><strong>1546 × 423 px centrada</strong></td><td>Visible en TODOS los dispositivos</td></tr>
+          </table>
+          <div class="tip"><strong>Regla crítica:</strong> Solo los 1546×423 px centrales se ven en todos los dispositivos. El resto solo aparece en TV o escritorio. Pon logo y texto ahí.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ WHATSAPP ══════════════════════════ -->
+<section class="section" id="whatsapp">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:#25d366;color:#fff">💬</div>
+    <div><h2>WhatsApp</h2><div class="sec-note">Meta Platform · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Status -->
+    <div class="card">
+      <div class="card-head">Status (Estados) <span class="dims">1080 × 1920 px · 9:16</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:240px">
+            <div class="dz top" style="height:31px">▲ 250 px<br>nombre + timestamp</div>
+            <div class="dz bot" style="height:50px">▼ 400 px<br>responder + emoji</div>
+            <div class="sz">✓ ZONA SEGURA<br>1080 × 1270 px</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">WhatsApp Status</th></tr>
+            <tr><td>Tamaño</td><td><strong>1080 × 1920 px</strong></td></tr>
+            <tr><td>Foto visible</td><td>7 segundos</td></tr>
+            <tr><td>Video</td><td>hasta 30 segundos</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de Peligro</td></tr>
+            <tr><td>Arriba</td><td><span class="tag-r">250 px</span> nombre + hora + opciones</td></tr>
+            <tr><td>Abajo</td><td><span class="tag-r">400 px</span> campo respuesta + emoji</td></tr>
+            <tr><td>Lados</td><td><span class="tag-g">Seguros</span></td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">1080 × 1270 px</span></td></tr>
+          </table>
+          <div class="tip">WhatsApp comprime imágenes. Exporta en JPG calidad 90%+ para reducir pérdida. El área inferior es especialmente grande porque incluye el teclado en algunos teléfonos.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Business Catalog -->
+    <div class="card">
+      <div class="card-head">WhatsApp Business — Catálogo <span class="dims">1000 × 1000 px</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:135px">
+            <div class="dz top" style="height:10px">▲ 50 px</div>
+            <div class="dz bot" style="height:10px">▼ 50 px</div>
+            <div class="dz right" style="width:10px"></div>
+            <div class="dz left" style="width:10px"></div>
+            <div class="sz">✓ SEGURO<br>900 × 900</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Catálogo de productos</th></tr>
+            <tr><td>Recomendado</td><td><strong>1000 × 1000 px</strong></td></tr>
+            <tr><td>Mínimo</td><td>640 × 640 px (1:1)</td></tr>
+            <tr><td>Formato</td><td>JPG o PNG · máx. 5 MB</td></tr>
+            <tr class="sub"><td colspan="2">Zona segura</td></tr>
+            <tr><td>Buffer todos lados</td><td><span class="tag-r">~50 px</span> mínimo</td></tr>
+            <tr><td>Área segura</td><td><span class="tag-g">~900 × 900 px</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ GOOGLE BUSINESS PROFILE ══════════════════════════ -->
+<section class="section" id="gbp">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:#4285f4;color:#fff">🔍</div>
+    <div><h2>Google Business Profile</h2><div class="sec-note">Google · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- GBP Posts -->
+    <div class="card">
+      <div class="card-head">Posts / Actualizaciones <span class="dims">1200 × 900 px · 4:3</span></div>
+      <div class="card-body col">
+        <div>
+          <div class="diagram" style="width:240px;height:180px">
+            <div class="dz left" style="width:30px;writing-mode:horizontal-tb;font-size:8px;padding:3px">◀ 150 px</div>
+            <div class="dz right" style="width:30px;writing-mode:horizontal-tb;font-size:8px;padding:3px">150 px ▶</div>
+            <div class="dz top" style="height:18px;font-size:8px">▲ ~90 px (10%)</div>
+            <div class="dz bot" style="height:18px;font-size:8px">▼ ~90 px (10%)</div>
+            <div class="sz" style="width:110px">✓ ZONA SEGURA<br>900 × 720 px</div>
+          </div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th colspan="2">Posts de Google Business</th></tr>
+            <tr><td>Recomendado</td><td><strong>1200 × 900 px</strong> (4:3)</td></tr>
+            <tr><td>Mínimo</td><td>480 × 270 px</td></tr>
+            <tr><td>Formato</td><td>JPG o PNG · máx. 5 MB</td></tr>
+            <tr class="sub"><td colspan="2">Zonas de recorte</td></tr>
+            <tr><td>Lados izq/der</td><td><span class="tag-r">150 px</span> cada lado</td></tr>
+            <tr><td>Arriba/Abajo</td><td><span class="tag-r">~90 px</span> (10%) cada lado</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área segura</td><td><span class="tag-g">900 × 720 px centrada</span></td></tr>
+          </table>
+          <div class="tip">Google recorta según el dispositivo y la superficie (Search vs Maps). Pon texto, logos y CTAs en el 75% central.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GBP Cover -->
+    <div class="card">
+      <div class="card-head">Foto de Portada <span class="dims">1080 × 608 px · 16:9</span></div>
+      <div class="card-body col">
+        <div>
+          <div class="diagram" style="width:260px;height:147px">
+            <div class="dz top" style="height:15px;font-size:8px">▲ ~10%</div>
+            <div class="dz bot" style="height:15px;font-size:8px">▼ ~10%</div>
+            <div class="dz right" style="width:15px"></div>
+            <div class="dz left" style="width:15px"></div>
+            <div class="sz" style="width:120px">✓ ZONA SEGURA<br>80% central</div>
+          </div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th colspan="2">Portada del negocio</th></tr>
+            <tr><td>Recomendado</td><td><strong>1080 × 608 px</strong></td></tr>
+            <tr><td>Ratio</td><td>16:9</td></tr>
+            <tr><td>Mínimo</td><td>480 × 270 px</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">80% central</span></td></tr>
+            <tr><td>Buffer lados</td><td><span class="tag-r">~10%</span> cada lado</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GBP Logo -->
+    <div class="card">
+      <div class="card-head">Logo <span class="dims">720 × 720 px</span></div>
+      <div class="card-body">
+        <div>
+          <!-- Circular crop diagram -->
+          <div style="width:130px;height:130px;background:#141428;border-radius:7px;border:2px solid #333;position:relative;display:flex;align-items:center;justify-content:center">
+            <div style="width:100px;height:100px;border-radius:50%;border:2px dashed rgba(40,167,69,.9);background:rgba(40,167,69,.15);display:flex;align-items:center;justify-content:center">
+              <div style="font-size:8px;color:rgba(40,167,69,1);font-weight:700;text-align:center">✓ ZONA<br>SEGURA<br>circular</div>
+            </div>
+            <div style="position:absolute;top:4px;right:4px;width:22px;height:22px;background:var(--red);border-radius:3px"></div>
+            <div style="position:absolute;top:4px;left:4px;width:22px;height:22px;background:var(--red);border-radius:3px"></div>
+            <div style="position:absolute;bottom:4px;right:4px;width:22px;height:22px;background:var(--red);border-radius:3px"></div>
+            <div style="position:absolute;bottom:4px;left:4px;width:22px;height:22px;background:var(--red);border-radius:3px"></div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Logo del perfil</th></tr>
+            <tr><td>Recomendado</td><td><strong>720 × 720 px</strong></td></tr>
+            <tr><td>Mínimo</td><td>250 × 250 px</td></tr>
+            <tr><td>Formato</td><td>JPG o PNG</td></tr>
+            <tr><td>Máx. archivo</td><td>5 MB</td></tr>
+            <tr class="sub"><td colspan="2">Recorte</td></tr>
+            <tr><td>Forma</td><td>CIRCULAR en Search y Maps</td></tr>
+            <tr><td>Zona segura</td><td><span class="tag-g">Círculo central</span> (evita esquinas)</td></tr>
+          </table>
+          <div class="tip"><strong>¡Importante!</strong> Google recorta el logo en forma de círculo. Las esquinas quedan cortadas. Diseña el logo centrado dentro del área circular.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ NEXTDOOR ══════════════════════════ -->
+<section class="section" id="nextdoor">
+  <div class="sec-head">
+    <div class="sec-icon" style="background:#8bc34a;color:#fff">🏘</div>
+    <div><h2>Nextdoor</h2><div class="sec-note">Plataforma vecinal · Especificaciones vigentes: Abril 2026</div></div>
+  </div>
+
+  <div class="alert alert-green">
+    <strong>📌 Nextdoor:</strong> Plataforma de vecindario. No tiene formatos verticales tipo Stories/Reels. Los posts son principalmente landscape (horizontal) y cuadrados. Ideal para Cousin Haven, Cousin Shine y Cousin Pack en Port St. Lucie.
+  </div>
+
+  <div class="grid">
+
+    <!-- Post -->
+    <div class="card">
+      <div class="card-head">Posts / Publicaciones <span class="dims">16:9 landscape recomendado</span></div>
+      <div class="card-body col">
+        <div>
+          <div class="diagram" style="width:256px;height:144px">
+            <div class="dz top" style="height:14px;font-size:8px">▲ ~10% margen</div>
+            <div class="dz bot" style="height:14px;font-size:8px">▼ ~10% margen</div>
+            <div class="dz right" style="width:14px"></div>
+            <div class="dz left" style="width:14px"></div>
+            <div class="sz" style="width:120px">✓ ZONA SEGURA<br>Centro 80%</div>
+          </div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th colspan="2">Posts orgánicos</th></tr>
+            <tr><td>Ratio ideal</td><td><strong>16:9</strong> landscape</td></tr>
+            <tr><td>Tamaño ejemplo</td><td>1200 × 675 px · 1920 × 1080 px</td></tr>
+            <tr><td>Archivo máx.</td><td>7 MB · JPG o PNG</td></tr>
+            <tr><td>Video máx.</td><td>50 MB · MOV, MP4, AVI</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Buffer</td><td><span class="tag-r">~10%</span> todos los lados</td></tr>
+            <tr><td>Área segura</td><td><span class="tag-g">80% central</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner -->
+    <div class="card">
+      <div class="card-head">Banner de Business Page <span class="dims">1156 × 650 px</span></div>
+      <div class="card-body col">
+        <div>
+          <div class="diagram" style="width:260px;height:146px">
+            <div class="dz top" style="height:14px;font-size:8px">▲ margen</div>
+            <div class="dz bot" style="height:14px;font-size:8px">▼ margen</div>
+            <div class="dz right" style="width:14px"></div>
+            <div class="dz left" style="width:14px"></div>
+            <div class="sz" style="width:120px">✓ ZONA SEGURA<br>Centro 80%</div>
+          </div>
+        </div>
+        <div class="specs" style="margin-top:14px;width:100%">
+          <table>
+            <tr><th colspan="2">Banner de página de negocio</th></tr>
+            <tr><td>Recomendado</td><td><strong>1156 × 650 px</strong></td></tr>
+            <tr><td>Mínimo</td><td>578 × 325 px</td></tr>
+            <tr><td>Formato</td><td>JPG o PNG · máx. 10 MB</td></tr>
+            <tr class="subg"><td colspan="2">Zona Segura</td></tr>
+            <tr><td>Área</td><td><span class="tag-g">Centro 80%</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ads -->
+    <div class="card">
+      <div class="card-head">Nextdoor Ads Manager <span class="dims">Varios formatos</span></div>
+      <div class="card-body">
+        <div>
+          <div class="diagram" style="width:135px;height:135px">
+            <div class="dz top" style="height:10px"></div>
+            <div class="dz bot" style="height:10px"></div>
+            <div class="dz right" style="width:10px"></div>
+            <div class="dz left" style="width:10px"></div>
+            <div class="sz">✓ SEGURO<br>Centro</div>
+          </div>
+        </div>
+        <div class="specs">
+          <table>
+            <tr><th colspan="2">Formatos de Ads</th></tr>
+            <tr><td>Foto de perfil</td><td><strong>500 × 500 px</strong> · máx. 7 MB</td></tr>
+            <tr><td>Ads Feed</td><td>1200 × 628 px (1.91:1)</td></tr>
+            <tr><td>Ads Cuadrado</td><td>1200 × 1200 px (1:1)</td></tr>
+            <tr><td>For Sale</td><td>178 × 178 px (1:1) · máx. 1 MB</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ TABLA RÁPIDA ══════════════════════════ -->
+<div class="reftable" id="tabla">
+  <div class="reftable-head">
+    <h2>Tabla de Referencia Rápida — Zonas de Peligro</h2>
+    <p>Pixeles bloqueados por UI para canvas de 1080 × 1920 px (formatos verticales 9:16)</p>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:left;min-width:180px">Plataforma / Formato</th>
+          <th class="danger">▲ Arriba (px)</th>
+          <th class="danger">▼ Abajo (px)</th>
+          <th class="danger">▶ Derecha (px)</th>
+          <th class="safe">✓ Zona Segura</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="plat" colspan="5">📸 INSTAGRAM</td></tr>
+        <tr><td class="label">Stories</td><td class="d">155</td><td class="d">155</td><td class="d">—</td><td class="safe-cell">1080 × 1610 px</td></tr>
+        <tr><td class="label">Reels</td><td class="d">210</td><td class="hot">310</td><td class="d">84</td><td class="safe-cell">910 × 1386 px</td></tr>
+
+        <tr><td class="plat" colspan="5">📘 FACEBOOK</td></tr>
+        <tr><td class="label">Stories</td><td class="d">150</td><td class="d">90</td><td class="d">—</td><td class="safe-cell">1080 × 1680 px</td></tr>
+        <tr><td class="label">Reels</td><td class="d">~250</td><td class="d">~250</td><td class="d">—</td><td class="safe-cell">1080 × 1420 px</td></tr>
+
+        <tr><td class="plat" colspan="5">🎯 META ADS</td></tr>
+        <tr><td class="label">Ads en Stories</td><td class="d">270</td><td class="d">380</td><td class="d">87</td><td class="safe-cell">906 × 1270 px</td></tr>
+        <tr><td class="label">Ads en Reels ⚠️</td><td class="hot">270</td><td class="hot">670</td><td class="d">87</td><td class="safe-cell">906 × 980 px</td></tr>
+
+        <tr><td class="plat" colspan="5">🎵 TIKTOK</td></tr>
+        <tr><td class="label">Videos orgánicos</td><td class="d">140</td><td class="hot">324</td><td class="hot">164</td><td class="safe-cell">960 × 1386 px</td></tr>
+        <tr><td class="label">TikTok Ads</td><td class="d">~170</td><td class="hot">~400</td><td class="hot">164</td><td class="safe-cell">Centro superior</td></tr>
+
+        <tr><td class="plat" colspan="5">▶ YOUTUBE</td></tr>
+        <tr><td class="label">Shorts</td><td class="d">120</td><td class="d">300</td><td class="d">96</td><td class="safe-cell">888 × 1500 px</td></tr>
+
+        <tr><td class="plat" colspan="5">💬 WHATSAPP</td></tr>
+        <tr><td class="label">Status</td><td class="d">250</td><td class="hot">400</td><td class="d">—</td><td class="safe-cell">1080 × 1270 px</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:12px 18px;font-size:12px;color:#c0392b;background:#fff8f8;border-top:1px solid #ffcccc">
+    <strong>⚠️ Celdas en rojo</strong> = zonas especialmente grandes o críticas que requieren atención al diseñar.
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p><strong>Nia Matos</strong> — Guía de Safe Zones para Diseño Digital</p>
+  <p style="margin-top:6px">Última verificación: <strong>16 de abril, 2026</strong> · Próxima: <strong>23 de abril, 2026</strong></p>
+  <p style="margin-top:6px;opacity:.55;font-size:11px">Basado en especificaciones oficiales de Meta, TikTok, Google y Nextdoor · Se verifica semanalmente</p>
+</footer>
+
+</body>
+</html>
